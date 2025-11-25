@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>NeoWear Atlas - Tiendas Globales</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Mapa global futurista de tiendas de ropa NeoWear alrededor del mundo."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Overlay de fondo para el modal -->
+    <div class="modal-overlay" id="storeModalOverlay" aria-hidden="true"></div>
+
+    <!-- Modal futurista de tienda -->
+    <div
+      class="modal"
+      id="storeModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="storeModalTitle"
+      aria-describedby="storeModalDescription"
+      aria-hidden="true"
+    >
+      <div class="modal__content">
+        <button
+          class="modal__close-btn"
+          id="storeModalCloseBtn"
+          aria-label="Cerrar ventana de información de tienda"
+        >
+          ✕
+        </button>
+
+        <header class="modal__header">
+          <p class="modal__eyebrow">Store HUD // 2077</p>
+          <h2 class="modal__title" id="storeModalTitle">Tienda</h2>
+          <p class="modal__subtitle" id="storeModalCity">Ciudad, País</p>
+        </header>
+
+        <section class="modal__body">
+          <div class="modal__media">
+            <img
+              id="storeModalImage"
+              src=""
+              alt="Foto de la tienda seleccionada"
+            />
+          </div>
+          <div class="modal__info">
+            <p class="modal__description" id="storeModalDescription">
+              Descripción de la tienda.
+            </p>
+            <a
+              id="storeModalMapLink"
+              class="btn btn--primary"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ver en Google Maps
+            </a>
+          </div>
+        </section>
+
+        <footer class="modal__footer">
+          <p class="modal__meta">
+            <span class="modal__meta-label">Status:</span>
+            <span class="modal__meta-value">Online · Ready to shop</span>
+          </p>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="site-header">
+      <nav class="navbar" aria-label="Navegación principal">
+        <a href="#" class="navbar__logo" aria-label="Ir al inicio">
+          <span class="navbar__logo-mark">NW</span>
+          <span class="navbar__logo-text"
+            >NeoWear<span class="accent">.Atlas</span></span
+          >
+        </a>
+
+        <button
+          class="navbar__toggle"
+          id="navbarToggle"
+          aria-label="Alternar navegación"
+          aria-expanded="false"
+          aria-controls="navbarMenu"
+        >
+          ☰
+        </button>
+
+        <ul class="navbar__menu" id="navbarMenu">
+          <li class="navbar__item">
+            <a href="#hero" class="navbar__link">Inicio</a>
+          </li>
+          <li class="navbar__item">
+            <a href="#planet-section" class="navbar__link">Tiendas</a>
+          </li>
+          <li class="navbar__item">
+            <a href="#collections" class="navbar__link">Colecciones</a>
+          </li>
+          <li class="navbar__item">
+            <a href="#contact" class="navbar__link">Contacto</a>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="site-main">
+      <!-- Hero / Introducción -->
+      <section class="hero" id="hero">
+        <div class="hero__content">
+          <p class="hero__eyebrow">/ NeoWear Global Grid</p>
+          <h1 class="hero__title">
+            Moda urbana para <br />
+            <span class="hero__title-accent">marcas reales</span>
+          </h1>
+          <p class="hero__subtitle">
+            Explora nuestras
+            <span class="accent">tiendas alrededor del mundo</span> en un mapa
+            3D interactivo con estética <span class="accent">cyberpunk</span>.
+          </p>
+          <div class="hero__actions">
+            <a href="#planet-section" class="btn btn--primary">
+              Explorar planeta
+            </a>
+            <a href="#collections" class="btn btn--ghost"> Ver colecciones </a>
+          </div>
+        </div>
+
+        <div class="hero__hud">
+          <div class="hud-card">
+            <p class="hud-card__label">GLOBAL STATUS</p>
+            <p class="hud-card__value">ONLINE</p>
+          </div>
+          <div class="hud-card">
+            <p class="hud-card__label">ACTIVE STORES</p>
+            <p class="hud-card__value" id="hudStoresCount">3</p>
+          </div>
+          <div class="hud-card">
+            <p class="hud-card__label">COORD SYNC</p>
+            <p class="hud-card__value" id="hudCoordReadout">
+              LAT 00.000 · LON 00.000
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección Planeta 3D -->
+      <section
+        class="planet-section"
+        id="planet-section"
+        aria-label="Mapa global de tiendas NeoWear"
+      >
+        <div class="planet-section__header">
+          <h2 class="section-title">Tiendas Around the World</h2>
+          <p class="section-subtitle">
+            Gira el planeta, localiza el marcador y entra al HUD de cada tienda.
+          </p>
+        </div>
+
+        <div class="planet-section__layout">
+          <!-- Contenedor del planeta 3D (Three.js) -->
+          <div
+            class="planet-container"
+            id="planetContainer"
+            aria-label="Planeta interactivo con ubicaciones de tiendas"
+          >
+            <div class="planet-container__inner">
+              <div class="planet-globe" id="planetGlobe">
+                <canvas
+                  id="earthCanvas"
+                  aria-label="Globo terráqueo 3D"
+                ></canvas>
+              </div>
+            </div>
+
+            <div class="planet-hints">
+              <p class="planet-hints__item">Arrastra para rotar el planeta.</p>
+              <p class="planet-hints__item">Rueda para hacer zoom.</p>
+              <p class="planet-hints__item">
+                Haz clic sobre un marcador luminoso para abrir la tienda.
+              </p>
+            </div>
+          </div>
+
+          <!-- Panel de información / leyenda -->
+          <aside
+            class="planet-panel"
+            aria-label="Información del planeta y leyenda"
+          >
+            <div class="planet-panel__section">
+              <h3 class="planet-panel__title">Atlas HUD</h3>
+              <p class="planet-panel__text">
+                Cada marcador representa una
+                <span class="accent">flagship store</span> conectada al grid
+                global de NeoWear. La información se actualiza en tiempo real.
+              </p>
+            </div>
+
+            <div class="planet-panel__section">
+              <h4 class="planet-panel__subtitle">Tiendas activas</h4>
+              <ul class="planet-panel__list">
+                <li class="planet-panel__item">
+                  <span
+                    class="planet-panel__dot planet-panel__dot--santiago"
+                  ></span>
+                  Santiago, Chile
+                </li>
+                <li class="planet-panel__item">
+                  <span
+                    class="planet-panel__dot planet-panel__dot--lima"
+                  ></span>
+                  Lima, Perú
+                </li>
+                <li class="planet-panel__item">
+                  <span
+                    class="planet-panel__dot planet-panel__dot--tokyo"
+                  ></span>
+                  Tokio, Japón
+                </li>
+              </ul>
+            </div>
+
+            <div class="planet-panel__section planet-panel__section--status">
+              <p class="planet-panel__status-label">SYNC STATUS</p>
+              <p class="planet-panel__status-value">
+                STABLE · LATENCY &lt; 20ms
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Sección secundaria: cards de tiendas -->
+      <section
+        class="stores-grid-section"
+        aria-label="Resumen de tiendas alrededor del mundo"
+      >
+        <div class="section-header">
+          <h2 class="section-title">Nuestras Tiendas Around the World</h2>
+          <p class="section-subtitle">
+            Descubre nuestros horarios, vibes y estilos en cada ciudad clave del
+            mapa.
+          </p>
+        </div>
+
+        <div class="stores-grid" id="storesGrid">
+          <article class="store-card">
+            <header class="store-card__header">
+              <p class="store-card__tag">Flagship</p>
+              <h3 class="store-card__title">Santiago · Neo District</h3>
+            </header>
+            <p class="store-card__city">Santiago, Chile</p>
+            <p class="store-card__text">
+              Núcleo urbano de streetwear premium, colecciones cápsula y
+              colaboraciones exclusivas con artistas latinos.
+            </p>
+            <p class="store-card__schedule">Lunes a Sábado: 10:00 – 21:00</p>
+            <button
+              class="store-card__cta"
+              data-store-id="santiago"
+              aria-label="Ver detalles de la tienda de Santiago"
+            >
+              Ver tienda en el mapa
+            </button>
+          </article>
+
+          <article class="store-card">
+            <header class="store-card__header">
+              <p class="store-card__tag">Concept Store</p>
+              <h3 class="store-card__title">Lima · Neon Coast</h3>
+            </header>
+            <p class="store-card__city">Lima, Perú</p>
+            <p class="store-card__text">
+              Punto de encuentro para moda urbana y cultura digital, con drops
+              limitados y eventos nocturnos.
+            </p>
+            <p class="store-card__schedule">Martes a Domingo: 11:00 – 22:00</p>
+            <button
+              class="store-card__cta"
+              data-store-id="lima"
+              aria-label="Ver detalles de la tienda de Lima"
+            >
+              Ver tienda en el mapa
+            </button>
+          </article>
+
+          <article class="store-card">
+            <header class="store-card__header">
+              <p class="store-card__tag">Mega Hub</p>
+              <h3 class="store-card__title">Tokio · Shinjuku Grid</h3>
+            </header>
+            <p class="store-card__city">Tokio, Japón</p>
+            <p class="store-card__text">
+              Epicentro de la marca, inspirado en los neones de Shinjuku.
+              Edición global y líneas tecnológicas.
+            </p>
+            <p class="store-card__schedule">Todos los días: 10:00 – 23:00</p>
+            <button
+              class="store-card__cta"
+              data-store-id="tokyo"
+              aria-label="Ver detalles de la tienda de Tokio"
+            >
+              Ver tienda en el mapa
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- Sección colecciones -->
+      <section class="collections-section" id="collections">
+        <div class="section-header">
+          <h2 class="section-title">Colecciones Destacadas</h2>
+          <p class="section-subtitle">
+            Líneas diseñadas para el futuro: tejidos técnicos, cortes urbanos y
+            detalles luminosos.
+          </p>
+        </div>
+        <div class="collections-section__grid">
+          <article class="collection-card">
+            <h3 class="collection-card__title">Neon Streets / 2077</h3>
+            <p class="collection-card__text">
+              Parkas reflectantes, sneakers con detalles brillantes y accesorios
+              para dominar la noche.
+            </p>
+          </article>
+          <article class="collection-card">
+            <h3 class="collection-card__title">Shadow Core</h3>
+            <p class="collection-card__text">
+              Minimalismo oscuro con cortes precisos y materiales de alto
+              rendimiento.
+            </p>
+          </article>
+          <article class="collection-card">
+            <h3 class="collection-card__title">Retro-Future</h3>
+            <p class="collection-card__text">
+              Inspiración noventera mezclada con detalles holográficos y
+              gráficos glitcheados.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Sección contacto -->
+      <section class="contact-section" id="contact">
+        <div class="contact-manteiner">
+          <div class="section-header">
+            <h2 class="section-title">Contacto</h2>
+            <p class="section-subtitle">
+              ¿Quieres llevar NeoWear a tu ciudad? Conecta con nuestro equipo.
+            </p>
+          </div>
+
+          <form class="contact-form" aria-label="Formulario de contacto">
+            <div class="contact-form__row">
+              <label for="name">Nombre</label>
+              <input id="name" type="text" name="name" autocomplete="name" />
+            </div>
+            <div class="contact-form__row">
+              <label for="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                autocomplete="email"
+              />
+            </div>
+            <div class="contact-form__row">
+              <label for="message">Mensaje</label>
+              <textarea id="message" name="message" rows="4"></textarea>
+            </div>
+            <button type="submit" class="btn btn--primary">
+              Enviar mensaje
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="site-footer__text">
+        © 2077 NeoWear. All rights reserved. · Designed for the cyber streets.
+      </p>
+    </footer>
+
+    <!-- Three.js + OrbitControls -->
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
